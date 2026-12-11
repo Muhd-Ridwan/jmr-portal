@@ -1,0 +1,63 @@
+import { Routes } from '@angular/router';
+
+export const routes: Routes = [
+  { path: '', redirectTo: 'home/sign-in', pathMatch: 'full' },
+
+  /**
+   * PARENT SIDE
+   */
+  {
+    path: 'home',
+    children: [
+      { path: '', redirectTo: 'sign-in', pathMatch: 'full' },
+      {
+        path: 'sign-in',
+        loadComponent: () => import('./features/home/sign-in/sign-in').then((m) => m.SignIn),
+      },
+      {
+        path: 'activate',
+        loadComponent: () => import('./features/home/activate/activate').then((m) => m.Activate),
+      },
+      {
+        path: 'my',
+        loadComponent: () =>
+          import('./shared/layout/home-layout/home-layout').then((m) => m.HomeLayout),
+        children: [
+          {
+            path: 'dashboard',
+            loadComponent: () =>
+              import('./features/home/dashboard/dashboard').then((m) => m.Dashboard),
+          },
+        ],
+      },
+    ],
+  },
+
+  /**
+   * Admin Side
+   */
+  {
+    path: 'admin',
+    children: [
+      { path: '', redirectTo: 'sign-in', pathMatch: 'full' },
+      {
+        path: 'sign-in',
+        loadComponent: () => import('./features/admin/sign-in/sign-in').then((m) => m.SignIn),
+      },
+      {
+        path: '',
+        loadComponent: () =>
+          import('./shared/layout/admin-layout/admin-layout').then((m) => m.AdminLayout),
+        children: [
+          {
+            path: 'dashboard',
+            loadComponent: () =>
+              import('./features/admin/dashboard/dashboard').then((m) => m.Dashboard),
+          },
+        ],
+      },
+    ],
+  },
+
+  { path: '**', redirectTo: 'home/sign-in' },
+];

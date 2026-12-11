@@ -1,0 +1,43 @@
+<main class="max-w-4xl mx-auto px-6 py-8">
+  <p class="text-sm uppercase tracking-widest text-white/80">
+    {{ today | date: 'fullDate' }}
+  </p>
+  <h1 class="text-3xl font-bold">
+    Hello, <span class="text-accent">{{ adminName() }}</span>
+  </h1>
+
+  <h2 class="text-xl font-semibold mt-8 mb-4">What would you like to do ?</h2>
+
+  <div class="grid gap-4 sm:grid-cols-2">
+    @for (task of tasks; track task.route) {
+      <a
+        [routerLink]="task.route"
+        [attr.title]="task.hint"
+        class="block bg-surface border border-surface-raised rounded-xl p-6 transition hover:bg-surface-raised active:scale-[0.98] focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-white"
+      >
+        <svg [lucideIcon]="task.icon" [size]="40" class="text-accent" aria-hidden="true"></svg>
+        <span class="block text-xl font-bold mt-2">{{ task.label }}</span>
+        <span class="block text-white/80 mt-1">{{ task.hint }}</span>
+      </a>
+    }
+  </div>
+
+  <h2 class="text-xl font-semibold mt-10 mb-4">This month at a glance</h2>
+
+  <div class="grid gap-3 sm:grid-cols-3">
+    <div class="bg-surface border border-surface-raised rounded-xl px-5 py-4">
+      <p class="text-white/80">Active children</p>
+      <p class="text-3xl font-bold">{{ activeChildren() }}</p>
+    </div>
+    <div class="bg-surface border border-surface-raised rounded-xl px-5 py-4">
+      <p class="text-white/80">Collected</p>
+      <p class="text-3xl font-bold">
+        {{ collectedThisMonth() | currency: 'MYR' : 'RM ' : '1.0-0' }}
+      </p>
+    </div>
+    <div class="bg-red-900/60 border border-red-400/60 rounded-xl px-5 py-4">
+      <p class="text-white">Parents overdue</p>
+      <p class="text-3xl font-bold">{{ overdueCount() }}</p>
+    </div>
+  </div>
+</main>

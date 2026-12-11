@@ -1,0 +1,69 @@
+<main class="min-h-screen flex items-center justify-center px-6 py-8">
+  <form
+    [formGroup]="form"
+    (ngSubmit)="submit()"
+    novalidate
+    class="w-full max-w-md bg-surface border border-surface-raised rounded-xl p-8 space-y-6"
+  >
+    <div>
+      <h1 class="text-3xl font-bold">Parent Sign In</h1>
+      <p class="text-white/80 mt-1">
+        See your children's fees and payments. Enter your email or phone number and your password
+      </p>
+    </div>
+
+    <app-form-field
+      label="Email or phone number"
+      inputId="identifier"
+      [error]="
+        submitted() && form.controls.identifier.invalid
+          ? 'Please enter your email or phone number.'
+          : ''
+      "
+    >
+      <input
+        id="identifier"
+        class="field-input"
+        type="text"
+        formControlName="identifier"
+        autoComplete="username"
+      />
+    </app-form-field>
+
+    <app-form-field
+      label="Password"
+      inputId="password"
+      [error]="submitted() && form.controls.password.invalid ? 'Please enter your password.' : ''"
+    >
+      <input
+        id="password"
+        class="field-input"
+        [type]="showPassword() ? 'text' : 'password'"
+        formControlName="password"
+        autoComplete="current-password"
+      />
+    </app-form-field>
+
+    <button
+      type="button"
+      (click)="toggleShowPassword()"
+      class="text-lg font-semibold underline text-accent"
+    >
+      {{ showPassword() ? 'HIde Password' : 'Show Password' }}
+    </button>
+
+    <app-button
+      label="Sign In"
+      type="submit"
+      [fullWidth]="true"
+      hint="Sign in to see your children's payments"
+    />
+
+    <p class="text-center text-lg">
+      First Time Here ?
+      <a routerLink="/home/activate" class="font-semibold underline text-accent">
+        Activate your account
+      </a>
+    </p>
+  </form>
+</main>

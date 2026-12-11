@@ -1,0 +1,139 @@
+<main class="min-h-screen flex items-center justify-center px-6 py-8">
+  <div class="w-full max-w-md bg-surface border border-surface-raised rounded-xl p-8 space-y-6">
+    @if (step() < 4) {
+      <div>
+        <p class="text-lg font-semibold">Step {{ step() }} of 3</p>
+        <div
+          class="mt-2 h-3 rounded-full bg-surface-raised"
+          role="progressbar"
+          aria-valuemin="1"
+          aria-valuemax="3"
+          [attr.aria-valuenow]="step()"
+        >
+          <div class="h-3 rounded-full bg-accent transition-all" [style.width.%]="progress()"></div>
+        </div>
+      </div>
+    }
+
+    @switch (step()) {
+      @case (1) {
+        <form [formGroup]="identifierForm" (ngSubmit)="sendCode()" novalidate class="space-y-6">
+          <div>
+            <h1 class="text-3xl font-bold">Activate Your Account</h1>
+            <p class="text-white/80 mt-1">
+              Enter the email or phone number the admin registered for you. We will send you a code.
+            </p>
+          </div>
+
+          <app-form-field
+            label="Email or phone number"
+            inputId="identifier"
+            [error]="
+              submitted() && identifierForm.controls.identifier.invalid
+                ? 'Please enter your email or phone number.'
+                : ''
+            "
+          >
+            <input
+              id="identifier"
+              class="field-input"
+              type="text"
+              formControlName="identifier"
+              autoComplete="username"
+            />
+          </app-form-field>
+
+          <app-button label="Send me a code" type="submit" [fullWidth]="true" class="pt-3" />
+        </form>
+      }
+
+      @case (2) {
+        <form [formGroup]="codeForm" (ngSubmit)="verifyCode()" novalidate class="space-y-6">
+          <div>
+            <h1 class="text-3xl font-bold">Enter your code</h1>
+            <p class="text-white/80 mt-1">
+              If this email or phone number is registered, we have sent a 6-digit code. It lasts 10
+              minutes.
+            </p>
+          </div>
+
+          <app-form-field
+            label="6-digit code"
+            inputId="code"
+            [error]="
+              submitted() && codeForm.controls.code.invalid
+                ? 'Please enter the 6 numbers from your code.'
+                : ''
+            "
+          >
+            <input
+              id="code"
+              class="field-input text-center text-3xl tracking-widest"
+              type="text"
+              inputmode="numeric"
+              maxlength="6"
+              formControlName="code"
+              autoComplete="one-time-code"
+            />
+          </app-form-field>
+
+          <app-button label="Continue" type="submit" [fullWidth]="true" />
+          <app-button label="Back" variant="secondary" [fullWidth]="true" (click)="back()" />
+        </form>
+      }
+
+      @case (3) {
+        <form [formGroup]="passwordForm" (ngSubmit)="savePassword()" novalidate class="space-y-6">
+          <div>
+            <h1 class="text-3xl font-bold">Choose a password</h1>
+            <p class="text-white/80 mt-1">
+              Use at least 8 characters.You will use it to sign in from now on.
+            </p>
+          </div>
+
+          <app-form-field label="New password" inputId="password" [error]="passwordError">
+            <input
+              id="password"
+              class="field-input"
+              [type]="showPassword() ? 'text' : 'password'"
+              formControlName="password"
+              autocomplete="new-password"
+            />
+          </app-form-field>
+
+          <app-form-field label="Type it again" inputId="confirm" [error]="confirmError">
+            <input
+              id="confirm"
+              class="field-input"
+              [type]="showPassword() ? 'text' : 'password'"
+              formControlName="confirm"
+              autoComplete="new-password"
+            />
+          </app-form-field>
+
+          <button
+            type="button"
+            (click)="toggleShowPassword()"
+            class="text-lg font-semibold underline text-accent"
+          >
+            {{ showPassword() ? 'Hide Password' : 'Show Password' }}
+          </button>
+
+          <app-button label="Save my password" type="submit" [fullWidth]="true" />
+        </form>
+      }
+
+      @case (4) {
+        <div class="space-y-6">
+          <div>
+            <h1 class="text-3xl font-bold">All Done</h1>
+            <p class="text-white/80 mt-1">
+              Your password is saved. Please sign in again with your new password.
+            </p>
+          </div>
+          <app-button label="Go to sign in" [fullWidth]="true" (click)="goToSignIn()" />
+        </div>
+      }
+    }
+  </div>
+</main>

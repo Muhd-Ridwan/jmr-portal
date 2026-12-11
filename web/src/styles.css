@@ -1,0 +1,27 @@
+/* You can add global styles to this file, and also import other style files */
+@import 'tailwindcss';
+
+@theme {
+  --color-primary: #4f8c5c;
+  --color-primary-dark: #3d6e48;
+  --color-primary-light: #eaf2ec;
+  --color-page: #4f8c5c;
+  --color-surface: #2a4f35;
+  --color-surface-raised: #3d6e48;
+  --color-accent: #86efac;
+}
+
+@layer components {
+  .field-input {
+    @apply w-full min-h-12 rounded-lg border-2 border-white/40 bg-surface-raised px-4 py-3 text-lg text-white placeholder:text-white/60 focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-white;
+  }
+}
+
+html {
+  font-size: 18px;
+}
+
+body {
+  background-color: var(--color-page);
+  color: white;
+}

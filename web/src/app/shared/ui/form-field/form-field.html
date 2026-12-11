@@ -1,0 +1,14 @@
+<label [attr.for]="inputId()" class="block text-lg font-semibold mb-2">{{ label() }}</label>
+
+@if (hint()) {
+  <p class="text-white/80 mb-2">
+    {{ hint() }}
+  </p>
+}
+<ng-content />
+
+@if (error()) {
+  <p role="alert" class="mt-2 text-lg font-semibold text-red-200">
+    {{ error() }}
+  </p>
+}

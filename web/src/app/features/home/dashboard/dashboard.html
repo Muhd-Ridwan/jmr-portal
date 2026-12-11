@@ -1,0 +1,58 @@
+<main class="max-w-4xl mx-auto px-6 py-8">
+  <h1 class="text-3xl font-bold">
+    Hello, <span class="text-accent">{{ parentName() }}</span>
+  </h1>
+
+  <h2 class="text-xl font-semibold mt-8 mb-4">Your children's fees</h2>
+
+  <div class="space-y-3">
+    @for (child of childList; track child.name) {
+      <div
+        class="flex items-start gap-4 rounded-xl border px-5 py-4"
+        [class]="
+          child.paid ? 'bg-surface border-surface-raised' : 'bg-red-900/60 border-red-400/60'
+        "
+      >
+        @if (child.paid) {
+          <svg
+            [lucideIcon]="iconPaid"
+            [size]="32"
+            class="text-accent shrink-0"
+            aria-hidden="true"
+          ></svg>
+        } @else {
+          <svg [lucideIcon]="iconDue" [size]="32" class="shrink-0" aria-hidden="true"></svg>
+        }
+
+        <div>
+          <p class="text-xl font-bold">
+            {{ child.name }}
+            <span class="font-normal text-white/80">· {{ child.service }}</span>
+          </p>
+          <p class="text-lg font-semibold">
+            {{ child.paid ? 'Paid' : 'Payment due' }}
+          </p>
+          <p class="text-white/80">
+            {{ child.message }}
+          </p>
+        </div>
+      </div>
+    }
+  </div>
+
+  <h2 class="text-xl font-semibold mt-10 mb-4">What would you like to see ?</h2>
+
+  <div class="grid gap-4 sm:grid-cols-2">
+    @for (task of tasks; track task.route) {
+      <a
+        [routerLink]="task.route"
+        [attr.title]="task.hint"
+        class="block bg-surface border border-surface-raised rounded-xl p-6 transition hover:bg-surface-raised active:scale-[0.98] focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-white"
+      >
+        <svg [lucideIcon]="task.icon" [size]="40" class="text-accent" aria-hidden="true"></svg>
+        <span class="block text-xl font-bold mt-2">{{ task.label }}</span>
+        <span class="block text-white/80 mt-1">{{ task.hint }}</span>
+      </a>
+    }
+  </div>
+</main>

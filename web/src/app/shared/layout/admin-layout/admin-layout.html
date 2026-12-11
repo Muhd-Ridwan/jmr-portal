@@ -1,0 +1,24 @@
+<header class="sticky top-0 z-50 bg-surface border-b border-surface-raised">
+  <div class="max-w-4xl mx-auto px-6 py-3 flex items-center justify-between gap-3">
+    <a routerLink="/admin/dashboard" title="Go to the admin home page" class="text-xl font-bold"
+      >JMR Portal</a
+    >
+
+    <nav class="flex items-center gap-2">
+      <a
+        routerLink="/admin/dashboard"
+        title="Go to the admin home page"
+        class="inline-flex items-center gap-2 rounded-lg px-4 py-3 min-h-12 text-lg font-bold hover:bg-surface-raised focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+      >
+        <svg lucideHouse [size]="22" aria-hidden="true"></svg>
+        Home
+      </a>
+
+      <app-button label="Sign out" variant="secondary" hint="Sign out of the admin portal">
+        <svg lucideLogOut [size]="22" aria-hidden="true"></svg>
+      </app-button>
+    </nav>
+  </div>
+</header>
+
+<router-outlet />

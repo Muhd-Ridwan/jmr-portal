@@ -50,9 +50,19 @@
       {{ showPassword() ? 'Hide password' : 'Show Password' }}
     </button>
 
+    @if (message()) {
+      <p
+        role="alert"
+        class="rounded-lg border border-red-400/60 bg-red-900/60 px-4 py-3 text-lg font-semibold"
+      >
+        {{ message() }}
+      </p>
+    }
+
     <app-button
-      label="Sign In"
+      [label]="busy() ? 'Signing in...' : 'Sign In'"
       type="submit"
+      [disabled]="busy()"
       [fullWidth]="true"
       hint="Sign in to the admin portal"
     />

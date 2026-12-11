@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { signedInTo } from './core/auth/auth.guards';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'home/sign-in', pathMatch: 'full' },
@@ -46,6 +47,7 @@ export const routes: Routes = [
       },
       {
         path: '',
+        canActivate: [signedInTo('admin')],
         loadComponent: () =>
           import('./shared/layout/admin-layout/admin-layout').then((m) => m.AdminLayout),
         children: [

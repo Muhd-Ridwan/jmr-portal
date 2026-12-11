@@ -14,7 +14,12 @@
         Home
       </a>
 
-      <app-button label="Sign out" variant="secondary" hint="Sign out of the admin portal">
+      <app-button
+        label="Sign out"
+        variant="secondary"
+        hint="Sign out of the admin portal"
+        (click)="signOut()"
+      >
         <svg lucideLogOut [size]="22" aria-hidden="true"></svg>
       </app-button>
     </nav>

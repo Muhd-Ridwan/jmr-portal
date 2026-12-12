@@ -47,7 +47,8 @@ export class SignIn {
         this.message.set('That email, phone number or password is not correct.');
         break;
       case 'too_many_attempts':
-        this.message.set(`Too many tries. Please wait ${result.retryAfterSeconds} seconds.`);
+        const minutes = Math.ceil(result.retryAfterSeconds / 60);
+        this.message.set(`Too many tries. Please wait ${minutes} minute(s), then try again.`);
         break;
       default:
         this.message.set('We could not sign you in just now. Please try again in a moment.');

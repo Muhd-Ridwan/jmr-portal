@@ -3,28 +3,55 @@ using api.Data;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace api.Controllers;
 
 
 [ApiController]
 [Route("api/auth")]
-public class AuthController(UserManager<AppUser> users, TokenService tokens, RefreshTokenService refreshTokens, IWebHostEnvironment env) : ControllerBase
+public class AuthController(UserManager<AppUser> users, TokenService tokens, RefreshTokenService refreshTokens, IWebHostEnvironment env, LoginGuard guard) : ControllerBase
 {
     private const string RefreshCookie = "jmr_refresh";
 
     [HttpPost("login")]
+    [EnableRateLimiting("login")]
     public async Task<IActionResult> Login(LoginRequest request)
     {
-        var user = await FindUserAsync(request.Identifier.Trim());
+        var identifier = request.Identifier.Trim();
+        if (guard.CountAttempt(identifier) is { } seconds)
+            return StatusCode(429, new { code = "too_many_attempts", retryAfterSeconds = seconds });
 
-        if (user is null || !await users.CheckPasswordAsync(user, request.Password))
-            return InvalidCredentials();
+        var user = await FindUserAsync(identifier);
+
+        if (!await guard.TryEnterAsync())
+            return StatusCode(503, new { code = "busy", retryAfterSeconds = 5 });
+
+        bool passwordOk;
+        try
+        {
+            passwordOk = await CheckPasswordAsync(user, request.Password);
+        } finally
+        {
+            guard.Leave();
+        }
+
+        if (user is null || !passwordOk) return InvalidCredentials();
 
         var role = await FindRoleAsync(user, request.Portal);
         if (role is null) return InvalidCredentials();
 
+        guard.Reset(identifier);
+
         return await SignInAsync(user, role, request.Portal);
+    }
+
+    private async Task<bool> CheckPasswordAsync(AppUser? user, string password)
+    {
+        if (user?.PasswordHash is not null) return await users.CheckPasswordAsync(user, password);
+
+        users.PasswordHasher.HashPassword(new AppUser(), password);
+        return false;
     }
 
     [HttpPost("refresh")]

@@ -15,6 +15,7 @@ export class AuthService {
     try {
       const session = await firstValueFrom(this.http.post<Session>('/api/auth/login', request));
       this.session.set(session);
+      localStorage.setItem('portal', request.portal);
       return { status: 'success' };
     } catch (error) {
       return toLoginResult(error);

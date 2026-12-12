@@ -16,3 +16,17 @@ export function signedInTo(portal: Portal): CanActivateFn {
     return allowed || router.createUrlTree([`/${portal}/sign-in`]);
   };
 }
+
+export const startPage: CanActivateFn = async () => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+
+  await auth.restore();
+  const role = auth.user()?.role;
+
+  if (role === 'admin' || role === 'superadmin') return router.createUrlTree(['/admin/dashboard']);
+  if (role === 'user') return router.createUrlTree(['/home/my/dashboard']);
+
+  const last = localStorage.getItem('portal') === 'admin' ? 'admin' : 'home';
+  return router.createUrlTree([`/${last}/sign-in`]);
+};

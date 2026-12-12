@@ -1,8 +1,8 @@
 import { Routes } from '@angular/router';
-import { signedInTo } from './core/auth/auth.guards';
+import { signedInTo, startPage } from './core/auth/auth.guards';
 
 export const routes: Routes = [
-  { path: '', redirectTo: 'home/sign-in', pathMatch: 'full' },
+  { path: '', pathMatch: 'full', canActivate: [startPage], children: [] },
 
   /**
    * PARENT SIDE
@@ -61,5 +61,5 @@ export const routes: Routes = [
     ],
   },
 
-  { path: '**', redirectTo: 'home/sign-in' },
+  { path: '**', redirectTo: '' },
 ];

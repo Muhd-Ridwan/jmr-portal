@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { ReactiveFormsModule, Validators, NonNullableFormBuilder } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Button } from '../../../shared/ui/button/button';
 import { AuthService } from '../../../core/auth/auth.service';
 import { FormField } from '../../../shared/ui/form-field/form-field';
 
 @Component({
   selector: 'app-sign-in',
-  imports: [ReactiveFormsModule, Button, FormField],
+  imports: [ReactiveFormsModule, Button, FormField, RouterLink],
   templateUrl: './sign-in.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

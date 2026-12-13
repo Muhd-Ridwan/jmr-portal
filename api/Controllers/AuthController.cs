@@ -18,7 +18,7 @@ public class AuthController(UserManager<AppUser> users, TokenService tokens, Ref
     [EnableRateLimiting("login")]
     public async Task<IActionResult> Login(LoginRequest request)
     {
-        var identifier = request.Identifier.Trim();
+        var identifier = PhoneNumbers.Normalize(request.Identifier) ?? request.Identifier.Trim();
         if (guard.CountAttempt(identifier) is { } seconds)
             return StatusCode(429, new { code = "too_many_attempts", retryAfterSeconds = seconds });
 

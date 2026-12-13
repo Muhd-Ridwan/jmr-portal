@@ -1,0 +1,98 @@
+﻿using api.Auth;
+using api.Data;
+using api.Parents;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace api.Controllers;
+
+[ApiController]
+[Route("api/parents")]
+[Authorize(Roles = "superadmin,admin")]
+public class ParentsController(AppDbContext db, UserManager<AppUser> users) : ControllerBase
+{
+    [HttpPost]
+    public async Task<IActionResult> Register(RegisterParentRequest request)
+    {
+        var phone = PhoneNumbers.Normalize(request.Phone);
+        var extras = request.ExtraPhones?.Select(PhoneNumbers.Normalize).ToList() ?? [];
+
+        if (phone is null || extras.Contains(null)) return BadRequest(new { code = "invalid_phone" });
+
+        var email = string.IsNullOrWhiteSpace(request.Email) ? null : request.Email.Trim();
+
+        if (await users.Users.AnyAsync(u => u.PhoneNumber == phone))
+            return Conflict(new { code = "phone_taken" });
+        if (email is not null && await users.FindByEmailAsync(email) is not null)
+            return Conflict(new { code = "email_taken" });
+
+        var serviceIds = request.Children.SelectMany(c => c.ServiceTypeIds).Distinct().ToList();
+        var found = await db.ServiceTypes.CountAsync(s => serviceIds.Contains(s.Id) && s.IsActive);
+        if (found != serviceIds.Count) return BadRequest(new { code = "unknown_service" });
+
+        // The account and the parent record are saved together or not at all.
+        await using var transaction = await db.Database.BeginTransactionAsync();
+
+        // No password yet: the parent sets one when they activate.
+        var user = new AppUser
+        {
+            UserName = email ?? phone,
+            Email = email,
+            PhoneNumber = phone,
+            Name = request.Name.Trim(),
+        };
+
+        var created = await users.CreateAsync(user);
+        if (!created.Succeeded)
+            return BadRequest(new { code = "invalid_details", errors = created.Errors.Select(e => e.Description) });
+
+        await users.AddToRoleAsync(user, "user");
+
+        var parent = new Parent
+        {
+            UserId = user.Id,
+            Address = request.Address?.Trim(),
+            ExtraPhones = extras.Select(n => new ParentPhone { Number = n! }).ToList(),
+            Children = request.Children.Select(c => new Child
+            {
+                Name = c.Name.Trim(),
+                DateOfBirth = c.DateOfBirth,
+                Services = c.ServiceTypeIds.Distinct()
+                    .Select(id => new ChildService { ServiceTypeId = id }).ToList(),
+            }).ToList(),
+        };
+
+        db.Parents.Add(parent);
+        await db.SaveChangesAsync();
+        await transaction.CommitAsync();
+
+        return Created($"/api/parents/{parent.Id}", new { id = parent.Id });
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Search(string? search)
+    {
+        var query = db.Parents.Where(p => p.IsActive);
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var text = search.Trim();
+            var phone = PhoneNumbers.Normalize(text) ?? text;
+
+            query = query.Where(p =>
+                EF.Functions.ILike(p.User.Name, $"%{text}%") ||
+                p.User.PhoneNumber!.Contains(phone) ||
+                p.Children.Any(c => EF.Functions.ILike(c.Name, $"%{text}%")));
+        }
+
+        var results = await query
+            .OrderBy(p => p.User.Name)
+            .Take(50)
+            .Select(p => new ParentSummary(p.Id, p.User.Name, p.User.PhoneNumber, p.Children.Count(c => c.IsActive)))
+            .ToListAsync();
+
+        return Ok(results);
+    }
+}

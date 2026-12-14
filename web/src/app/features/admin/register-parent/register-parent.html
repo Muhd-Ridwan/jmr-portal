@@ -1,0 +1,174 @@
+<main class="max-w-2xl mx-auto px-6 py-8">
+  <h1 class="text-3xl font-bold">Register new parent</h1>
+  @if (step() < 4) {
+    <p class="text-lg text-white/80 mt-1">Step {{ step() }} of 3</p>
+  }
+
+  <div class="bg-surface border border-surface-raised rounded-xl p-6 mt-4">
+    @switch (step()) {
+      @case (1) {
+        <form [formGroup]="parentForm" (ngSubmit)="toChildren()" class="space-y-5" novalidate>
+          <h2 class="text-xl font-bold">About the parent</h2>
+
+          <app-form-field label="Full name" inputId="name" [error]="nameError">
+            <input id="name" formControlName="name" class="field-input" autocomplete="off" />
+          </app-form-field>
+
+          <app-form-field
+            label="Phone number"
+            inputId="phone"
+            hint="Example: 012-345 6789"
+            [error]="phoneError"
+          >
+            <input
+              id="phone"
+              type="tel"
+              formControlName="phone"
+              class="field-input"
+              autocomplete="off"
+            />
+          </app-form-field>
+
+          <app-form-field label="Email (optional)" inputId="email" [error]="emailError">
+            <input
+              id="email"
+              type="email"
+              formControlName="email"
+              class="field-input"
+              autocomplete="off"
+            />
+          </app-form-field>
+
+          <app-form-field label="Home address (optional)" inputId="address">
+            <textarea
+              id="address"
+              rows="3"
+              formControlName="address"
+              class="field-input"
+            ></textarea>
+          </app-form-field>
+
+          <app-button
+            label="Next"
+            type="submit"
+            [fullWidth]="true"
+            hint="Go to the children step"
+          />
+        </form>
+      }
+
+      @case (2) {
+        <h2 class="text-xl font-bold mb-4">Children</h2>
+
+        @for (child of children(); track $index) {
+          <div
+            class="flex items-center justify-between gap-3 bg-surface-raised rounded-lg px-4 py-3 mb-3"
+          >
+            <div>
+              <p class="text-lg font-bold">{{ child.name }}</p>
+              <p class="text-white/80">{{ serviceNames(child.serviceTypeIds) }}</p>
+            </div>
+            <app-button
+              label="Remove"
+              variant="secondary"
+              hint="Remove this child"
+              (click)="removeChild($index)"
+            />
+          </div>
+        }
+
+        <form [formGroup]="childForm" (ngSubmit)="addChild()" class="space-y-5" novalidate>
+          <app-form-field label="Child’s name" inputId="childName" [error]="childNameError">
+            <input id="childName" formControlName="name" class="field-input" autocomplete="off" />
+          </app-form-field>
+
+          <app-form-field label="Date of birth (optional)" inputId="dob">
+            <input id="dob" type="date" formControlName="dateOfBirth" class="field-input" />
+          </app-form-field>
+
+          <fieldset>
+            <legend class="text-lg font-semibold mb-2">Services</legend>
+            @for (service of services(); track service.id) {
+              <label class="flex items-center gap-3 min-h-12 cursor-pointer">
+                <input
+                  type="checkbox"
+                  class="size-6 accent-accent"
+                  [checked]="selected().includes(service.id)"
+                  (change)="toggleService(service.id)"
+                />
+                <span class="text-lg">
+                  {{ service.name }} ({{ service.monthlyFee | currency: 'MYR' : 'RM ' : '1.2-2' }} a
+                  month)
+                </span>
+              </label>
+            }
+            @if (loadError()) {
+              <p role="alert" class="text-lg font-semibold text-red-200">{{ loadError() }}</p>
+            }
+            @if (serviceError) {
+              <p role="alert" class="mt-2 text-lg font-semibold text-red-200">{{ serviceError }}</p>
+            }
+          </fieldset>
+
+          <app-button label="Add this child" type="submit" variant="secondary" [fullWidth]="true" />
+        </form>
+
+        <div class="flex justify-between gap-3 mt-8">
+          <app-button label="Back" variant="secondary" (click)="goTo(1)" />
+          <app-button label="Next" (click)="toCheck()" />
+        </div>
+      }
+
+      @case (3) {
+        <h2 class="text-xl font-bold mb-4">Please check</h2>
+
+        <p class="text-white/80">Parent</p>
+        <p class="text-lg font-bold">{{ parentForm.controls.name.value }}</p>
+        <p class="text-lg">{{ parentForm.controls.phone.value }}</p>
+        <p class="text-lg">{{ parentForm.controls.email.value || 'No email' }}</p>
+        <p class="text-lg">{{ parentForm.controls.address.value || 'No address' }}</p>
+
+        <p class="text-white/80 mt-4">Children</p>
+        @for (child of children(); track $index) {
+          <p class="text-lg">
+            <strong>{{ child.name }}</strong>
+            @if (child.dateOfBirth) {
+              , born {{ child.dateOfBirth | date: 'd MMM y' }}
+            }
+            : {{ serviceNames(child.serviceTypeIds) }}
+          </p>
+        } @empty {
+          <p class="text-lg">No children added</p>
+        }
+
+        @if (message()) {
+          <p
+            role="alert"
+            class="mt-4 rounded-lg border border-red-400/60 bg-red-900/60 px-4 py-3 text-lg font-semibold"
+          >
+            {{ message() }}
+          </p>
+        }
+
+        <div class="flex justify-between gap-3 mt-8">
+          <app-button label="Back" variant="secondary" (click)="goTo(2)" />
+          <app-button [label]="busy() ? 'Saving…' : 'Save'" [disabled]="busy()" (click)="save()" />
+        </div>
+      }
+
+      @case (4) {
+        <h2 class="text-xl font-bold">Saved</h2>
+        <p class="text-lg mt-2">{{ parentForm.controls.name.value }} has been registered.</p>
+        <div class="flex flex-wrap gap-3 mt-6">
+          <app-button label="Register another parent" (click)="registerAnother()" />
+          <a
+            routerLink="/admin/dashboard"
+            class="inline-flex items-center min-h-12 text-lg font-bold underline"
+          >
+            Back to home
+          </a>
+        </div>
+      }
+    }
+  </div>
+</main>

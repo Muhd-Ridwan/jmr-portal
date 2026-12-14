@@ -22,15 +22,29 @@ export class AuthService {
     }
   }
 
+  private renewing: Promise<boolean> | null = null;
   /**
-   * After a page reload it will get a new access token from refresh cookie
+   * After a page reload, gets a new access token using the refresh cookie
    */
   async restore(): Promise<boolean> {
-    if (this.session()) return true;
+    return this.session() ? true : this.renew();
+  }
+
+  /**
+   * Requests made at the same time share one call, because a refresh token works only once
+   * @returns
+   */
+  renew(): Promise<boolean> {
+    this.renewing ??= this.requestSession().finally(() => (this.renewing = null));
+    return this.renewing;
+  }
+
+  private async requestSession(): Promise<boolean> {
     try {
       this.session.set(await firstValueFrom(this.http.post<Session>('/api/auth/refresh', {})));
       return true;
     } catch {
+      this.session.set(null);
       return false;
     }
   }

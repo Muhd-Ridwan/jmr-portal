@@ -56,6 +56,13 @@ export const routes: Routes = [
             loadComponent: () =>
               import('./features/admin/dashboard/dashboard').then((m) => m.Dashboard),
           },
+          {
+            path: 'parents/new',
+            loadComponent: () =>
+              import('./features/admin/register-parent/register-parent').then(
+                (m) => m.RegisterParent,
+              ),
+          },
         ],
       },
     ],

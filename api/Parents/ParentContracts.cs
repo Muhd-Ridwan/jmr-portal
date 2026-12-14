@@ -18,7 +18,7 @@ public record NewChild(
 );
 
 
-public record ParentSummary(int Id, string Name, string? Phone, int ActiveChildren);
+public record ParentSummary(int Id, string Name, string? Phone, string? Email, bool Activated, List<string> Children);
 
 public record ServiceTypeDto(int Id, string Name, decimal MonthlyFee, decimal RegistrationFee);
 

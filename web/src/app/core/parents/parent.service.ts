@@ -1,7 +1,13 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
-import { NewParent, RegisterResult, ServiceType } from './parent.model';
+import { first, firstValueFrom } from 'rxjs';
+import {
+  ActivationCode,
+  NewParent,
+  ParentSummary,
+  RegisterResult,
+  ServiceType,
+} from './parent.model';
 
 @Injectable({ providedIn: 'root' })
 export class ParentService {
@@ -18,6 +24,22 @@ export class ParentService {
     } catch (error) {
       return toRegisterResult(error);
     }
+  }
+
+  search(text: string): Promise<ParentSummary[]> {
+    return firstValueFrom(
+      this.http.get<ParentSummary[]>('/api/parents', {
+        params: {
+          search: text,
+        },
+      }),
+    );
+  }
+
+  createActivationCode(parentId: number): Promise<ActivationCode> {
+    return firstValueFrom(
+      this.http.post<ActivationCode>(`/api/parents/${parentId}/activation-code`, {}),
+    );
   }
 }
 

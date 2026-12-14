@@ -21,6 +21,7 @@ export const routes: Routes = [
       },
       {
         path: 'my',
+        canActivate: [signedInTo('home')],
         loadComponent: () =>
           import('./shared/layout/home-layout/home-layout').then((m) => m.HomeLayout),
         children: [
@@ -62,6 +63,11 @@ export const routes: Routes = [
               import('./features/admin/register-parent/register-parent').then(
                 (m) => m.RegisterParent,
               ),
+          },
+          {
+            path: 'search',
+            loadComponent: () =>
+              import('./features/admin/find-parent/find-parent').then((m) => m.FindParent),
           },
         ],
       },

@@ -9,7 +9,7 @@ public class LoginGuard(IMemoryCache cache)
     private readonly SemaphoreSlim hashing = new(2);
 
     // COUNTS A TRY. RETURNS HOW MANY SECONDS NEED TO WAIT IF TOO MANY REQ
-    public int? CountAttempt(string identifier)
+    public int? CountAttempt(string identifier, int max = MaxAttempts)
     {
         var attempts = cache.GetOrCreate(Key(identifier), entry =>
         {
@@ -17,7 +17,7 @@ public class LoginGuard(IMemoryCache cache)
             return new Attempts(DateTimeOffset.UtcNow + Window);
         })!;
 
-        if (Interlocked.Increment(ref attempts.Count) <= MaxAttempts) return null;
+        if (Interlocked.Increment(ref attempts.Count) <= max) return null;
 
         return Math.Max(1, (int)(attempts.ResetAt - DateTimeOffset.UtcNow).TotalSeconds);
     }

@@ -90,9 +90,26 @@ public class ParentsController(AppDbContext db, UserManager<AppUser> users) : Co
         var results = await query
             .OrderBy(p => p.User.Name)
             .Take(50)
-            .Select(p => new ParentSummary(p.Id, p.User.Name, p.User.PhoneNumber, p.Children.Count(c => c.IsActive)))
+            .Select(p => new ParentSummary(
+                p.Id,
+                p.User.Name,
+                p.User.PhoneNumber,
+                p.User.Email,
+                p.User.PasswordHash != null,
+                p.Children.Where(c => c.IsActive).OrderBy(c => c.Name).Select(c => c.Name).ToList()))
             .ToListAsync();
 
         return Ok(results);
+    }
+
+    [HttpPost("{id:int}/activation-code")]
+    public async Task<IActionResult> CreateActivationCode(int id, [FromServices] ActivationService codes)
+    {
+        var parent = await db.Parents.Include(p => p.User).SingleOrDefaultAsync(p => p.Id == id && p.IsActive);
+        if (parent is null) return NotFound();
+        if (parent.User.PasswordHash is not null) return Conflict(new { code = "already_activated" });
+
+        var code = await codes.CreateAsync(parent.UserId, TimeSpan.FromHours(24));
+        return Ok(new { code, phone = parent.User.PhoneNumber, expiresInHours = 24 });
     }
 }

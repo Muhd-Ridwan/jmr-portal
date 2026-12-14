@@ -27,3 +27,18 @@ export type RegisterResult =
   | 'invalid_details'
   | 'signed_out'
   | 'unavailable';
+
+export interface ParentSummary {
+  id: number;
+  name: string;
+  phone: string | null;
+  email: string | null;
+  activated: boolean;
+  children: string[];
+}
+
+export interface ActivationCode {
+  code: string;
+  phone: string;
+  expiresInHours: number;
+}

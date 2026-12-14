@@ -1,0 +1,68 @@
+<main class="max-w-2xl mx-auto px-6 py-8">
+  <h1 class="text-3xl font-bold">Find a parent or child</h1>
+
+  <form [formGroup]="form" (ngSubmit)="search()" class="mt-4 space-y-3">
+    <app-form-field
+      label="Name or phone number"
+      inputId="search"
+      hint="Leave empty to see everyone"
+    >
+      <input id="search" formControlName="text" class="field-input" autocomplete="off" />
+    </app-form-field>
+    <app-button label="Search" type="submit" [disabled]="loading()" [fullWidth]="true" />
+  </form>
+
+  @if (message()) {
+    <p
+      role="alert"
+      class="mt-4 rounded-lg border border-red-400/60 bg-red-900/60 px-4 py-3 text-lg font-semibold"
+    >
+      {{ message() }}
+    </p>
+  }
+
+  <div class="mt-6 space-y-4">
+    @if (loading()) {
+      <app-skeleton-cards />
+    } @else {
+      @for (parent of results(); track parent.id) {
+        <section class="bg-surface border border-surface-raised rounded-xl p-5">
+          <h2 class="text-xl font-bold">{{ parent.name }}</h2>
+          <p class="text-lg">{{ parent.phone }}</p>
+          @if (parent.email) {
+            <p class="text-lg">{{ parent.email }}</p>
+          }
+          <p class="text-white/80 mt-1">Children: {{ parent.children.join(', ') || 'none' }}</p>
+
+          @if (parent.activated) {
+            <p class="mt-3 text-lg font-bold text-accent">✓ Account activated</p>
+          } @else {
+            <p class="mt-3 text-lg font-bold">Not activated yet</p>
+
+            @let current = issued();
+            @if (current && current.parentId === parent.id) {
+              <p class="text-4xl font-bold tracking-widest mt-2">{{ current.code.code }}</p>
+              <p class="text-white/80">This code lasts {{ current.code.expiresInHours }} hours.</p>
+              <a
+                [href]="whatsAppLink(parent, current.code.code)"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="mt-3 inline-flex items-center min-h-12 rounded-lg bg-primary px-6 py-3 text-lg font-bold hover:bg-primary-dark"
+              >
+                Send by WhatsApp
+              </a>
+            } @else {
+              <app-button
+                class="mt-2"
+                label="Create activation code"
+                (click)="createCode(parent)"
+              />
+            }
+          }
+        </section>
+      } @empty {
+        <p class="text-lg">No parent found.</p>
+      }
+    }
+  </div>
+</main>

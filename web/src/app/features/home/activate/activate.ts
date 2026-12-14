@@ -9,8 +9,16 @@ import {
 import { Router } from '@angular/router';
 import { Button } from '../../../shared/ui/button/button';
 import { FormField } from '../../../shared/ui/form-field/form-field';
+import { ActivationResult, ActivationService } from '../../../core/auth/activation.service';
 
 type Step = 1 | 2 | 3 | 4;
+
+const MESSAGES: Record<Exclude<ActivationResult, 'ok'>, string> = {
+  invalid_code: 'That code is not correct or has expired. Check it, or ask for a new one.',
+  weak_password: 'Please choose a longer password.',
+  too_many_attempts: 'Too many tries. Please wait a few minutes, then try again.',
+  unavailable: 'We could not do that just now. Please try again in a moment.',
+};
 
 function passwordMatch(group: AbstractControl): ValidationErrors | null {
   const password = group.get('password')?.value;
@@ -32,6 +40,10 @@ export class Activate {
   protected readonly submitted = signal(false);
   protected readonly showPassword = signal(false);
   protected readonly progress = computed(() => (Math.min(this.step(), 3) / 3) * 100);
+
+  private readonly activation = inject(ActivationService);
+  protected readonly busy = signal(false);
+  protected readonly message = signal('');
 
   protected readonly identifierForm = this.fb.group({
     identifier: ['', [Validators.required]],
@@ -67,29 +79,37 @@ export class Activate {
     return '';
   }
 
-  protected sendCode(): void {
+  protected async sendCode(): Promise<void> {
     this.submitted.set(true);
     if (this.identifierForm.invalid) return;
 
-    this.goTo(2);
+    await this.run(() => this.activation.requestCode(this.identifier), 2);
   }
 
-  protected verifyCode(): void {
+  protected async verifyCode(): Promise<void> {
     this.submitted.set(true);
     if (this.codeForm.invalid) return;
 
-    this.goTo(3);
+    const { code } = this.codeForm.getRawValue();
+    await this.run(() => this.activation.verify(this.identifier, code), 3);
   }
 
-  protected savePassword(): void {
+  protected async savePassword(): Promise<void> {
     this.submitted.set(true);
     if (this.passwordForm.invalid) return;
 
-    this.goTo(4);
+    const { code } = this.codeForm.getRawValue();
+    const { password } = this.passwordForm.getRawValue();
+    await this.run(() => this.activation.setPassword(this.identifier, code, password), 4);
   }
 
   protected back(): void {
+    this.codeForm.reset();
     this.goTo(1);
+  }
+
+  private get identifier(): string {
+    return this.identifierForm.controls.identifier.value.trim();
   }
 
   protected toggleShowPassword(): void {
@@ -100,8 +120,20 @@ export class Activate {
     this.router.navigateByUrl('/home/sign-in');
   }
 
+  private async run(call: () => Promise<ActivationResult>, next: Step): Promise<void> {
+    if (this.busy()) return;
+    this.busy.set(true);
+    this.message.set('');
+    const result = await call();
+    this.busy.set(false);
+
+    if (result === 'ok') this.goTo(next);
+    else this.message.set(MESSAGES[result]);
+  }
+
   private goTo(step: Step): void {
     this.submitted.set(false);
+    this.message.set('');
     this.step.set(step);
   }
 }

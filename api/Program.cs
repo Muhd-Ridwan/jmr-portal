@@ -35,6 +35,7 @@ builder.Services.AddSingleton<TokenService>();
 builder.Services.AddScoped<RefreshTokenService>();
 builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<LoginGuard>();
+builder.Services.AddScoped<ActivationService>();
 
 builder.Services.AddRateLimiter(options =>
 {

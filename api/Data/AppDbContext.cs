@@ -10,6 +10,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     public DbSet<Parent> Parents => Set<Parent>();
     public DbSet<Child> Children => Set<Child>();
     public DbSet<ServiceType> ServiceTypes => Set<ServiceType>();
+    public DbSet<ActivationCode> ActivationCodes => Set<ActivationCode>();
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
@@ -33,5 +34,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
         builder.Entity<ServiceType>().HasIndex(t => t.Name).IsUnique();
         builder.Entity<ServiceType>().Property(t => t.MonthlyFee).HasPrecision(10, 2);
         builder.Entity<ServiceType>().Property(t => t.RegistrationFee).HasPrecision(10, 2);
+        builder.Entity<ActivationCode>().HasIndex(c => c.UserId).IsUnique();
     }
 }

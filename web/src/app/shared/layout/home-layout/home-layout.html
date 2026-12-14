@@ -14,7 +14,12 @@
         Home
       </a>
 
-      <app-button label="Sign Out" variant="secondary" hint="Sign out of your account">
+      <app-button
+        label="Sign Out"
+        variant="secondary"
+        hint="Sign out of your account"
+        (click)="signOut()"
+      >
         <svg lucideLogOut [size]="22" aria-hidden="true"></svg>
       </app-button>
     </nav>

@@ -41,7 +41,8 @@ builder.Services.AddScoped<ActivationService>();
 builder.Services.AddScoped<PaymentCalculator>();
 builder.Services.AddOptions<ToyyibPayOptions>()
     .Bind(builder.Configuration.GetSection("ToyyibPay"))
-    .Validate(o => o.BaseUrl.Length > 0 && o.SecretKey.Length > 0 && o.CategoryCode.Length > 0, "ToyyibPay settings are missing.")
+    .Validate(o => new[] { o.BaseUrl, o.SecretKey, o.CategoryCode, o.ReturnUrl, o.CallbackUrl, o.PayerEmail }
+    .All(value => value.Length > 0), "ToyyibPay settings are missing." )
     .ValidateOnStart();
 builder.Services.AddHttpClient<ToyyibPayClient>((services, http) =>
 {

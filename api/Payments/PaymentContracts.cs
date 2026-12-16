@@ -30,3 +30,11 @@ public record RecordCashRequest(
 
 // The short answer after saving.
 public record PaymentReceipt(int Id, string Reference, decimal Total, DateTime PaidAt);
+
+public record StartOnlinePaymentRequest(
+    Guid RequestId,
+    [Required, MinLength(1), MaxLength(50)] List<QuoteItem> Items,
+    decimal ExpectedTotal
+);
+
+public record OnlinePaymentStarted(string Reference, decimal Total, string PaymentUrl);

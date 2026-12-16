@@ -1,5 +1,5 @@
 <main class="max-w-2xl mx-auto px-6 py-8">
-  <h1 class="text-3xl font-bold">Find a parent or child</h1>
+  <h1 class="text-3xl font-bold">{{ title }}</h1>
 
   <form [formGroup]="form" (ngSubmit)="search()" class="mt-4 space-y-3">
     <app-form-field
@@ -33,6 +33,13 @@
             <p class="text-lg">{{ parent.email }}</p>
           }
           <p class="text-white/80 mt-1">Children: {{ parent.children.join(', ') || 'none' }}</p>
+          <a
+            [routerLink]="['/admin/parents', parent.id, 'pay']"
+            [state]="{ name: parent.name }"
+            class="mt-3 inline-flex items-center min-h-12 rounded-lg bg-primary px-6 py-3 text-lg font-bold hover:bg-primary-dark"
+          >
+            Record a payment
+          </a>
 
           @if (parent.activated) {
             <p class="mt-3 text-lg font-bold text-accent">✓ Account activated</p>

@@ -1,6 +1,7 @@
 using System.Text;
 using api.Auth;
 using api.Data;
+using api.Payments;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -36,6 +37,7 @@ builder.Services.AddScoped<RefreshTokenService>();
 builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<LoginGuard>();
 builder.Services.AddScoped<ActivationService>();
+builder.Services.AddScoped<PaymentCalculator>();
 
 builder.Services.AddRateLimiter(options =>
 {

@@ -14,8 +14,10 @@ public record RegisterParentRequest(
 public record NewChild(
     [Required, MaxLength(255)] string Name,
     DateOnly? DateOfBirth,
-    [Required, MinLength(1)] List<int> ServiceTypeIds
+    [Required, MinLength(1)] List<NewChildService> Services
 );
+
+public record NewChildService(int ServiceTypeId, bool StartsThisMonth);
 
 
 public record ParentSummary(int Id, string Name, string? Phone, string? Email, bool Activated, List<string> Children);

@@ -2,7 +2,12 @@ import { CurrencyPipe, DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { NewChild, RegisterResult, ServiceType } from '../../../core/parents/parent.model';
+import {
+  NewChild,
+  RegisterResult,
+  ServiceType,
+  NewChildService,
+} from '../../../core/parents/parent.model';
 import { ParentService } from '../../../core/parents/parent.service';
 import { Button } from '../../../shared/ui/button/button';
 import { FormField } from '../../../shared/ui/form-field/form-field';
@@ -35,7 +40,15 @@ export class RegisterParent {
   protected readonly loadError = signal('');
   protected readonly services = signal<ServiceType[]>([]);
   protected readonly children = signal<NewChild[]>([]);
-  protected readonly selected = signal<number[]>([]);
+  protected readonly selected = signal<NewChildService[]>([]);
+
+  // ONLY FOR SHOWING MONTHS NAMES ON SCREEN
+  protected readonly thisMonth = new Date();
+  protected readonly nextMonth = new Date(
+    this.thisMonth.getFullYear(),
+    this.thisMonth.getMonth() + 1,
+    1,
+  );
 
   protected readonly parentForm = this.fb.group({
     name: ['', [Validators.required, Validators.pattern(/\S/)]],
@@ -91,9 +104,25 @@ export class RegisterParent {
     this.goTo(2);
   }
 
+  protected isSelected(id: number): boolean {
+    return this.selected().some((s) => s.serviceTypeId === id);
+  }
+
+  protected startsThisMonth(id: number): boolean {
+    return this.selected().find((s) => s.serviceTypeId === id)?.startsThisMonth ?? false;
+  }
+
   protected toggleService(id: number): void {
-    this.selected.update((ids) =>
-      ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id],
+    this.selected.update((list) =>
+      list.some((s) => s.serviceTypeId === id)
+        ? list.filter((s) => s.serviceTypeId !== id)
+        : [...list, { serviceTypeId: id, startsThisMonth: false }],
+    );
+  }
+
+  protected setStart(id: number, thisMonth: boolean): void {
+    this.selected.update((list) =>
+      list.map((s) => (s.serviceTypeId === id ? { ...s, startsThisMonth: thisMonth } : s)),
     );
   }
 
@@ -104,7 +133,7 @@ export class RegisterParent {
     const { name, dateOfBirth } = this.childForm.getRawValue();
     this.children.update((list) => [
       ...list,
-      { name: name.trim(), dateOfBirth: dateOfBirth || null, serviceTypeIds: this.selected() },
+      { name: name.trim(), dateOfBirth: dateOfBirth || null, services: this.selected() },
     ]);
     this.clearChild();
     return true;
@@ -141,11 +170,12 @@ export class RegisterParent {
     else this.message.set(MESSAGES[result]);
   }
 
-  protected serviceNames(ids: number[]): string {
-    return this.services()
-      .filter((service) => ids.includes(service.id))
-      .map((service) => service.name)
-      .join(', ');
+  protected serviceName(id: number): string {
+    return this.services().find((service) => service.id === id)?.name ?? '';
+  }
+
+  protected startMonth(thisMonth: boolean): Date {
+    return thisMonth ? this.thisMonth : this.nextMonth;
   }
 
   protected registerAnother(): void {

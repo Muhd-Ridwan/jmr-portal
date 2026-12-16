@@ -5,10 +5,14 @@ export interface ServiceType {
   registrationFee: number;
 }
 
+export interface NewChildService {
+  serviceTypeId: number;
+  startsThisMonth: boolean;
+}
 export interface NewChild {
   name: string;
   dateOfBirth: string | null;
-  serviceTypeIds: number[];
+  services: NewChildService[];
 }
 
 export interface NewParent {

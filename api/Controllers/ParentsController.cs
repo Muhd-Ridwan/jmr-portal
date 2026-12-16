@@ -28,7 +28,11 @@ public class ParentsController(AppDbContext db, UserManager<AppUser> users) : Co
         if (email is not null && await users.FindByEmailAsync(email) is not null)
             return Conflict(new { code = "email_taken" });
 
-        var serviceIds = request.Children.SelectMany(c => c.ServiceTypeIds).Distinct().ToList();
+        var serviceIds = request.Children
+            .SelectMany(c => c.Services)
+            .Select(s => s.ServiceTypeId)
+            .Distinct()
+            .ToList();
         var found = await db.ServiceTypes.CountAsync(s => serviceIds.Contains(s.Id) && s.IsActive);
         if (found != serviceIds.Count) return BadRequest(new { code = "unknown_service" });
 
@@ -50,6 +54,10 @@ public class ParentsController(AppDbContext db, UserManager<AppUser> users) : Co
 
         await users.AddToRoleAsync(user, "user");
 
+        // Malaysia is UTC+8, so the month changes at local midnight, not UTC midnight.
+        var now = DateTime.UtcNow.AddHours(8);
+        var thisMonth = new DateOnly(now.Year, now.Month, 1);
+
         var parent = new Parent
         {
             UserId = user.Id,
@@ -59,8 +67,13 @@ public class ParentsController(AppDbContext db, UserManager<AppUser> users) : Co
             {
                 Name = c.Name.Trim(),
                 DateOfBirth = c.DateOfBirth,
-                Services = c.ServiceTypeIds.Distinct()
-                    .Select(id => new ChildService { ServiceTypeId = id }).ToList(),
+                Services = c.Services
+                    .DistinctBy(s => s.ServiceTypeId)
+                    .Select(s => new ChildService
+                    {
+                        ServiceTypeId = s.ServiceTypeId,
+                        FirstChargeMonth = s.StartsThisMonth ? thisMonth : thisMonth.AddMonths(1),
+                    }).ToList(),
             }).ToList(),
         };
 

@@ -66,7 +66,12 @@
           >
             <div>
               <p class="text-lg font-bold">{{ child.name }}</p>
-              <p class="text-white/80">{{ serviceNames(child.serviceTypeIds) }}</p>
+              @for (item of child.services; track item.serviceTypeId) {
+                <p class="text-white/80">
+                  {{ serviceName(item.serviceTypeId) }}, pays from
+                  {{ startMonth(item.startsThisMonth) | date: 'MMMM y' }}
+                </p>
+              }
             </div>
             <app-button
               label="Remove"
@@ -89,18 +94,73 @@
           <fieldset>
             <legend class="text-lg font-semibold mb-2">Services</legend>
             @for (service of services(); track service.id) {
-              <label class="flex items-center gap-3 min-h-12 cursor-pointer">
-                <input
-                  type="checkbox"
-                  class="size-6 accent-accent"
-                  [checked]="selected().includes(service.id)"
-                  (change)="toggleService(service.id)"
-                />
-                <span class="text-lg">
-                  {{ service.name }} ({{ service.monthlyFee | currency: 'MYR' : 'RM ' : '1.2-2' }} a
-                  month)
-                </span>
-              </label>
+              <div class="mb-3">
+                <label class="flex items-center gap-3 min-h-12 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    class="size-6 accent-accent"
+                    [checked]="isSelected(service.id)"
+                    (change)="toggleService(service.id)"
+                  />
+                  <span class="text-lg">
+                    {{ service.name }} ({{
+                      service.monthlyFee | currency: 'MYR' : 'RM ' : '1.2-2'
+                    }}
+                    a month)
+                  </span>
+                </label>
+
+                @if (isSelected(service.id)) {
+                  <div
+                    role="radiogroup"
+                    [attr.aria-label]="'When should ' + service.name + ' start?'"
+                    class="ml-9 mt-2 rounded-lg bg-surface-raised p-4"
+                  >
+                    <p class="text-lg font-semibold mb-3">When should paying start?</p>
+                    <div class="grid gap-3 sm:grid-cols-2">
+                      <label
+                        class="flex items-center gap-3 min-h-14 rounded-lg border-2 px-4 cursor-pointer"
+                        [class.border-accent]="!startsThisMonth(service.id)"
+                        [class.border-transparent]="startsThisMonth(service.id)"
+                      >
+                        <input
+                          type="radio"
+                          class="size-6 accent-accent"
+                          [name]="'start-' + service.id"
+                          [checked]="!startsThisMonth(service.id)"
+                          (change)="setStart(service.id, false)"
+                        />
+                        <span class="text-lg font-semibold">
+                          Next month<br />
+                          <span class="font-normal">{{ nextMonth | date: 'MMMM y' }}</span>
+                        </span>
+                      </label>
+
+                      <label
+                        class="flex items-center gap-3 min-h-14 rounded-lg border-2 px-4 cursor-pointer"
+                        [class.border-accent]="startsThisMonth(service.id)"
+                        [class.border-transparent]="!startsThisMonth(service.id)"
+                      >
+                        <input
+                          type="radio"
+                          class="size-6 accent-accent"
+                          [name]="'start-' + service.id"
+                          [checked]="startsThisMonth(service.id)"
+                          (change)="setStart(service.id, true)"
+                        />
+                        <span class="text-lg font-semibold">
+                          This month<br />
+                          <span class="font-normal">{{ thisMonth | date: 'MMMM y' }}</span>
+                        </span>
+                      </label>
+                    </div>
+                    <p class="text-white/80 mt-3">
+                      Choose "This month" if the child has already started. Nothing is charged for
+                      earlier months.
+                    </p>
+                  </div>
+                }
+              </div>
             }
             @if (loadError()) {
               <p role="alert" class="text-lg font-semibold text-red-200">{{ loadError() }}</p>
@@ -135,8 +195,13 @@
             @if (child.dateOfBirth) {
               , born {{ child.dateOfBirth | date: 'd MMM y' }}
             }
-            : {{ serviceNames(child.serviceTypeIds) }}
           </p>
+          @for (item of child.services; track item.serviceTypeId) {
+            <p class="text-lg text-white/80 ml-4">
+              {{ serviceName(item.serviceTypeId) }}: pays from
+              {{ startMonth(item.startsThisMonth) | date: 'MMMM y' }}
+            </p>
+          }
         } @empty {
           <p class="text-lg">No children added</p>
         }

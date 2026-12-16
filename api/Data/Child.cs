@@ -20,4 +20,5 @@ public class ChildService
     public int ServiceTypeId { get; set; }
     public ServiceType ServiceType { get; set; } = null!;
     public decimal? MonthlyFeeOverride { get; set; }
+    public DateOnly FirstChargeMonth { get; set; }   // always the 1st of a month
 }

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ActivationCode, ParentSummary } from '../../../core/parents/parent.model';
 import { ParentService } from '../../../core/parents/parent.service';
@@ -8,13 +9,15 @@ import { SkeletonCards } from '../../../shared/ui/skeleton-cards/skeleton-cards'
 
 @Component({
   selector: 'app-find-parent',
-  imports: [ReactiveFormsModule, Button, FormField, SkeletonCards],
+  imports: [ReactiveFormsModule, RouterLink, Button, FormField, SkeletonCards],
   templateUrl: './find-parent.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FindParent {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly parents = inject(ParentService);
+  protected readonly title =
+    inject(ActivatedRoute).snapshot.data['title'] ?? 'Find a parent or child';
 
   protected readonly results = signal<ParentSummary[]>([]);
   protected readonly loading = signal(false);

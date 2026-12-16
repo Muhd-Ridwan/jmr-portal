@@ -69,6 +69,17 @@ export const routes: Routes = [
             loadComponent: () =>
               import('./features/admin/find-parent/find-parent').then((m) => m.FindParent),
           },
+          {
+            path: 'payments/new',
+            data: { title: 'Who is paying?' },
+            loadComponent: () =>
+              import('./features/admin/find-parent/find-parent').then((m) => m.FindParent),
+          },
+          {
+            path: 'parents/:id/pay',
+            loadComponent: () =>
+              import('./features/admin/record-payment/record-payment').then((m) => m.RecordPayment),
+          },
         ],
       },
     ],

@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.Extensions.Options;
 using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -38,6 +39,15 @@ builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<LoginGuard>();
 builder.Services.AddScoped<ActivationService>();
 builder.Services.AddScoped<PaymentCalculator>();
+builder.Services.AddOptions<ToyyibPayOptions>()
+    .Bind(builder.Configuration.GetSection("ToyyibPay"))
+    .Validate(o => o.BaseUrl.Length > 0 && o.SecretKey.Length > 0 && o.CategoryCode.Length > 0, "ToyyibPay settings are missing.")
+    .ValidateOnStart();
+builder.Services.AddHttpClient<ToyyibPayClient>((services, http) =>
+{
+    http.BaseAddress = new Uri(services.GetRequiredService<IOptions<ToyyibPayOptions>>().Value.BaseUrl);
+    http.Timeout = TimeSpan.FromSeconds(10);
+});
 
 builder.Services.AddRateLimiter(options =>
 {
@@ -47,6 +57,14 @@ builder.Services.AddRateLimiter(options =>
             PermitLimit = 10,
             Window = TimeSpan.FromMinutes(1)
         }));
+
+    options.AddPolicy("callback", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown", _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 60,
+            Window = TimeSpan.FromMinutes(1)
+        }
+    ));
 
     options.OnRejected = async (context, token) =>
     {

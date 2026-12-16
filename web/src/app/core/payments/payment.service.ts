@@ -26,6 +26,7 @@ export class PaymentService {
     parentId: number,
     requestId: string,
     items: QuoteItem[],
+    expectedTotal: number,
     notes: string | null,
   ): Promise<CashResult> {
     try {
@@ -33,6 +34,7 @@ export class PaymentService {
         this.http.post<Receipt>(`/api/parents/${parentId}/payments/cash`, {
           requestId,
           items,
+          expectedTotal,
           notes,
         }),
       );
@@ -40,7 +42,9 @@ export class PaymentService {
     } catch (error) {
       if (!(error instanceof HttpErrorResponse)) return { status: 'unavailable' };
       if (error.status === 401) return { status: 'signed_out' };
-      if (error.error?.code === 'nothing_to_pay') return { status: 'nothing_to_pay' };
+      const code = error.error?.code;
+      if (code === 'nothing_to_pay') return { status: 'nothing_to_pay' };
+      if (code === 'total_changed' || code === 'already_paid') return { status: 'total_changed' };
       if (error.status === 400) return { status: 'invalid_selection' };
       return { status: 'unavailable' };
     }

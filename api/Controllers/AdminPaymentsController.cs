@@ -40,6 +40,7 @@ public class AdminPaymentsController(PaymentCalculator calculator, AppDbContext 
         var quote = await calculator.QuoteAsync(parentId, request.Items, ct);
         if (quote is null) return BadRequest(new { code = "invalid_selection" });
         if (quote.Fees.Count == 0 && quote.Registrations.Count == 0) return Conflict(new { code = "nothing_to_pay" });
+        if (quote.Total != request.ExpectedTotal) return Conflict(new { code = "total_changed" });
 
         var session = new PaymentSession
         {

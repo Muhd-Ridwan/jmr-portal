@@ -113,11 +113,20 @@ export class RegisterParent {
   }
 
   protected toggleService(id: number): void {
-    this.selected.update((list) =>
-      list.some((s) => s.serviceTypeId === id)
-        ? list.filter((s) => s.serviceTypeId !== id)
-        : [...list, { serviceTypeId: id, startsThisMonth: false }],
-    );
+    if (this.isSelected(id)) {
+      this.selected.update((list) => list.filter((s) => s.serviceTypeId !== id));
+      return;
+    }
+
+    const group = this.groupOf(id);
+    this.selected.update((list) => [
+      ...list.filter((s) => group === null || this.groupOf(s.serviceTypeId) !== group),
+      { serviceTypeId: id, startsThisMonth: false },
+    ]);
+  }
+
+  private groupOf(id: number): string | null {
+    return this.services().find((service) => service.id === id)?.exclusiveGroup ?? null;
   }
 
   protected setStart(id: number, thisMonth: boolean): void {

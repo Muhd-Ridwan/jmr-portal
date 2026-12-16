@@ -33,8 +33,22 @@ public class ParentsController(AppDbContext db, UserManager<AppUser> users) : Co
             .Select(s => s.ServiceTypeId)
             .Distinct()
             .ToList();
-        var found = await db.ServiceTypes.CountAsync(s => serviceIds.Contains(s.Id) && s.IsActive);
-        if (found != serviceIds.Count) return BadRequest(new { code = "unknown_service" });
+        var chosenServices = await db.ServiceTypes
+            .Where(s => serviceIds.Contains(s.Id) && s.IsActive)
+            .Select(s => new { s.Id, s.ExclusiveGroup })
+            .ToListAsync();
+        if (chosenServices.Count != serviceIds.Count) return BadRequest(new { code = "unknown_service" });
+
+        // One child cannot take two services from the same group.
+        var groups = chosenServices.ToDictionary(s => s.Id, s => s.ExclusiveGroup);
+        var clash = request.Children.Any(c => c.Services
+            .Select(s => s.ServiceTypeId)
+            .Distinct()
+            .Select(id => groups[id])
+            .Where(g => g is not null)
+            .GroupBy(g => g)
+            .Any(sameGroup => sameGroup.Count() > 1));
+        if (clash) return BadRequest(new { code = "conflicting_services" });
 
         // The account and the parent record are saved together or not at all.
         await using var transaction = await db.Database.BeginTransactionAsync();

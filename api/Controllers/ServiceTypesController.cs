@@ -16,7 +16,7 @@ public class ServiceTypesController(AppDbContext db) : ControllerBase
         Ok(await db.ServiceTypes
             .Where(s => s.IsActive)
             .OrderBy(s => s.Name)
-            .Select(s => new ServiceTypeDto(s.Id, s.Name, s.MonthlyFee, s.RegistrationFee))
+            .Select(s => new ServiceTypeDto(s.Id, s.Name, s.MonthlyFee, s.RegistrationFee, s.ExclusiveGroup))
             .ToListAsync()
           );
 }

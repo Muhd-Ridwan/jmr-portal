@@ -42,4 +42,7 @@ export interface Receipt {
 
 export type CashResult =
   | { status: 'success'; receipt: Receipt }
-  | { status: 'nothing_to_pay' | 'invalid_selection' | 'signed_out' | 'unavailable' };
+  | {
+      status:
+        'nothing_to_pay' | 'total_changed' | 'invalid_selection' | 'signed_out' | 'unavailable';
+    };

@@ -34,6 +34,7 @@ const SHORTCUTS = [
 
 const MESSAGES: Record<Exclude<CashResult['status'], 'success'>, string> = {
   nothing_to_pay: 'Everything you chose has already been paid. Go back and check again.',
+  total_changed: 'The amount has changed, so nothing was saved. Please check the new bill.',
   invalid_selection: 'Something in this choice is not allowed. Go back and check the months.',
   signed_out: 'You have been signed out. Please sign in again.',
   unavailable: 'We could not save just now. Please press Save again in a moment.',
@@ -168,7 +169,8 @@ export class RecordPayment {
   }
 
   protected async save(): Promise<void> {
-    if (this.busy()) return;
+    const shown = this.quote();
+    if (this.busy() || !shown) return;
     this.busy.set(true);
     this.message.set('');
 
@@ -176,6 +178,7 @@ export class RecordPayment {
       this.parentId,
       this.requestId,
       this.items(),
+      shown.total,
       this.notes.value.trim() || null,
     );
     this.busy.set(false);
@@ -183,6 +186,11 @@ export class RecordPayment {
     if (result.status === 'success') {
       this.receipt.set(result.receipt);
       this.goTo(3);
+    } else if (result.status === 'total_changed') {
+      // back to step 1 with a fresh bill.
+      this.goTo(1);
+      this.message.set(MESSAGES.total_changed);
+      await Promise.all([this.load(), this.refreshQuote()]);
     } else {
       this.message.set(MESSAGES[result.status]);
     }

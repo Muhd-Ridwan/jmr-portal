@@ -24,6 +24,7 @@ public record Quote(List<QuoteFee> Fees, List<QuoteRegistration> Registrations, 
 public record RecordCashRequest(
     Guid RequestId,
     [Required, MinLength(1), MaxLength(50)] List<QuoteItem> Items,
+    decimal ExpectedTotal,
     [MaxLength(500)] string? Notes
 );
 

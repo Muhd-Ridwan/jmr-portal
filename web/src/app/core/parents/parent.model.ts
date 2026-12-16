@@ -3,6 +3,7 @@ export interface ServiceType {
   name: string;
   monthlyFee: number;
   registrationFee: number;
+  exclusiveGroup: string | null;
 }
 
 export interface NewChildService {

@@ -22,5 +22,5 @@ public record NewChildService(int ServiceTypeId, bool StartsThisMonth);
 
 public record ParentSummary(int Id, string Name, string? Phone, string? Email, bool Activated, List<string> Children);
 
-public record ServiceTypeDto(int Id, string Name, decimal MonthlyFee, decimal RegistrationFee);
+public record ServiceTypeDto(int Id, string Name, decimal MonthlyFee, decimal RegistrationFee, string? ExclusiveGroup);
 

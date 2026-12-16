@@ -39,6 +39,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
         builder.Entity<ServiceType>().HasIndex(t => t.Name).IsUnique();
         builder.Entity<ServiceType>().Property(t => t.MonthlyFee).HasPrecision(10, 2);
         builder.Entity<ServiceType>().Property(t => t.RegistrationFee).HasPrecision(10, 2);
+        builder.Entity<ServiceType>().Property(t => t.ExclusiveGroup).HasMaxLength(50);
         builder.Entity<ActivationCode>().HasIndex(c => c.UserId).IsUnique();
 
         // PAYMENTS: Money records are never deleted along with anything else.

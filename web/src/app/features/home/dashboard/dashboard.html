@@ -3,42 +3,119 @@
     Hello, <span class="text-accent">{{ parentName() }}</span>
   </h1>
 
-  <h2 class="text-xl font-semibold mt-8 mb-4">Your children's fees</h2>
+  @if (loading()) {
+    <h2 class="text-xl font-semibold mt-8 mb-4">Your children's fees</h2>
+    <app-skeleton-cards />
+  } @else if (failed()) {
+    <div
+      role="alert"
+      class="mt-8 rounded-xl border border-red-400/60 bg-red-900/60 px-5 py-4 space-y-3"
+    >
+      <p class="text-lg font-semibold">We could not load your fees just now.</p>
+      <app-button label="Try again" variant="secondary" (click)="load()" />
+    </div>
+  } @else {
+    @if (unfinished(); as bill) {
+      <section
+        class="mt-8 rounded-xl border border-amber-400/60 bg-amber-900/40 px-5 py-4 space-y-3"
+        aria-labelledby="unfinished-title"
+      >
+        @if (bill.paymentUrl) {
+          <p id="unfinished-title" class="text-xl font-bold">
+            You started a payment of {{ bill.total | currency: 'MYR' : 'RM ' }} but it is not
+            finished.
+          </p>
+          @if (bill.expiresAt) {
+            <p class="text-lg">Please pay before {{ bill.expiresAt | date: 'h:mm a' }}.</p>
+          }
+          <a
+            [href]="bill.paymentUrl"
+            class="inline-flex items-center justify-center rounded-lg px-6 py-3 min-h-12 text-lg font-bold bg-primary hover:bg-primary-dark text-white focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-white"
+          >
+            Continue paying
+          </a>
+          <p class="text-white/80">
+            If your bank said the payment failed, please wait 10 minutes before trying again.
+          </p>
+        } @else {
+          <p id="unfinished-title" class="text-xl font-bold">
+            We are checking your payment of {{ bill.total | currency: 'MYR' : 'RM ' }}.
+          </p>
+          <p class="text-lg">This can take a few minutes. Please check again later.</p>
+          <app-button label="Check again" variant="secondary" (click)="load()" />
+        }
+      </section>
+    }
 
-  <div class="space-y-3">
-    @for (child of childList; track child.name) {
-      <div
-        class="flex items-start gap-4 rounded-xl border px-5 py-4"
+    <h2 class="text-xl font-semibold mt-8 mb-4">Your children's fees</h2>
+
+    @if (cards().length === 0) {
+      <p class="text-lg text-white/80">
+        There are no children on your account yet. Please ask the centre to add them.
+      </p>
+    } @else {
+      <div class="space-y-3">
+        @for (card of cards(); track card.id) {
+          <div
+            class="flex items-start gap-4 rounded-xl border px-5 py-4"
+            [class]="
+              card.state === 'due'
+                ? 'bg-red-900/60 border-red-400/60'
+                : card.state === 'waiting'
+                  ? 'bg-amber-900/40 border-amber-400/60'
+                  : 'bg-surface border-surface-raised'
+            "
+          >
+            @switch (card.state) {
+              @case ('paid') {
+                <svg
+                  [lucideIcon]="iconPaid"
+                  [size]="32"
+                  class="text-accent shrink-0"
+                  aria-hidden="true"
+                ></svg>
+              }
+              @case ('due') {
+                <svg [lucideIcon]="iconDue" [size]="32" class="shrink-0" aria-hidden="true"></svg>
+              }
+              @default {
+                <svg
+                  [lucideIcon]="iconWaiting"
+                  [size]="32"
+                  class="shrink-0"
+                  aria-hidden="true"
+                ></svg>
+              }
+            }
+
+            <div>
+              <p class="text-xl font-bold">
+                {{ card.name }}
+                <span class="font-normal text-white/80">· {{ card.service }}</span>
+              </p>
+              <p class="text-lg font-semibold">{{ card.title }}</p>
+              @for (message of card.messages; track message) {
+                <p class="text-white/80">{{ message }}</p>
+              }
+            </div>
+          </div>
+        }
+      </div>
+
+      <a
+        routerLink="/home/my/pay"
+        [attr.title]="anythingDue() ? 'Pay what is owed' : 'Pay for the coming months'"
+        class="mt-6 inline-flex items-center justify-center rounded-lg px-6 py-3 min-h-12 text-lg font-bold text-white focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-white"
         [class]="
-          child.paid ? 'bg-surface border-surface-raised' : 'bg-red-900/60 border-red-400/60'
+          anythingDue()
+            ? 'bg-primary hover:bg-primary-dark'
+            : 'bg-surface-raised hover:bg-primary-dark border border-white/30'
         "
       >
-        @if (child.paid) {
-          <svg
-            [lucideIcon]="iconPaid"
-            [size]="32"
-            class="text-accent shrink-0"
-            aria-hidden="true"
-          ></svg>
-        } @else {
-          <svg [lucideIcon]="iconDue" [size]="32" class="shrink-0" aria-hidden="true"></svg>
-        }
-
-        <div>
-          <p class="text-xl font-bold">
-            {{ child.name }}
-            <span class="font-normal text-white/80">· {{ child.service }}</span>
-          </p>
-          <p class="text-lg font-semibold">
-            {{ child.paid ? 'Paid' : 'Payment due' }}
-          </p>
-          <p class="text-white/80">
-            {{ child.message }}
-          </p>
-        </div>
-      </div>
+        {{ anythingDue() ? 'Pay now' : 'Pay in advance' }}
+      </a>
     }
-  </div>
+  }
 
   <h2 class="text-xl font-semibold mt-10 mb-4">What would you like to see ?</h2>
 

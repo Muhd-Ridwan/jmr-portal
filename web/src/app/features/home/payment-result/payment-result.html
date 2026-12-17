@@ -1,0 +1,141 @@
+<main class="max-w-2xl mx-auto px-6 py-8" aria-live="polite">
+  @if (loading()) {
+    <h1 class="text-3xl font-bold mb-4">Checking your payment</h1>
+    <app-skeleton-cards />
+  } @else {
+    @let p = payment();
+    @if (!p) {
+      <div class="bg-surface border border-surface-raised rounded-xl p-6 space-y-4">
+        @if (failed()) {
+          <h1 class="text-2xl font-bold">We could not check your payment just now</h1>
+          <p class="text-lg">Please try again in a moment.</p>
+          <app-button label="Check again" variant="secondary" (click)="recheck()" />
+        } @else {
+          <h1 class="text-2xl font-bold">We could not find this payment</h1>
+          <p class="text-lg">Please go back to the home page to see your payments.</p>
+        }
+        <a
+          routerLink="/home/my/dashboard"
+          class="inline-flex items-center min-h-12 text-lg font-bold underline"
+        >
+          Back to home
+        </a>
+      </div>
+    } @else {
+      <div class="bg-surface border border-surface-raised rounded-xl p-6 space-y-4">
+        @switch (p.status) {
+          @case ('Paid') {
+            <div class="flex items-center gap-3">
+              <svg
+                [lucideIcon]="iconPaid"
+                [size]="40"
+                class="text-accent shrink-0"
+                aria-hidden="true"
+              ></svg>
+              <h1 class="text-3xl font-bold">Payment received</h1>
+            </div>
+            <p class="text-lg">
+              Thank you. We received
+              <strong>{{ p.total | currency: 'MYR' : 'RM ' : '1.2-2' }}</strong
+              >.
+            </p>
+
+            <div class="border-t border-white/30 pt-3">
+              <app-payment-lines [lines]="p.lines" />
+            </div>
+
+            <p class="text-lg">
+              Payment number: <strong class="tracking-wider">{{ p.reference }}</strong>
+            </p>
+            @if (p.paidAt) {
+              <p class="text-lg text-white/80">Paid on {{ p.paidAt | date: 'd MMMM y, h:mm a' }}</p>
+            }
+          }
+
+          @case ('Pending') {
+            @if (checking()) {
+              <div role="status" class="space-y-3">
+                <div class="flex items-center gap-3">
+                  <svg
+                    [lucideIcon]="iconWaiting"
+                    [size]="40"
+                    class="shrink-0"
+                    aria-hidden="true"
+                  ></svg>
+                  <h1 class="text-3xl font-bold">We are confirming your payment</h1>
+                </div>
+                <p class="text-lg">Please wait a moment. You do not need to do anything.</p>
+              </div>
+            } @else if (bankSaysFailed) {
+              <div class="flex items-center gap-3">
+                <svg
+                  [lucideIcon]="iconProblem"
+                  [size]="40"
+                  class="shrink-0"
+                  aria-hidden="true"
+                ></svg>
+                <h1 class="text-3xl font-bold">Your payment did not go through</h1>
+              </div>
+              @if (p.paymentUrl) {
+                <p class="text-lg">You can try again on the same bill.</p>
+                <a
+                  [href]="p.paymentUrl"
+                  class="inline-flex items-center justify-center rounded-lg px-6 py-3 min-h-12 text-lg font-bold bg-primary hover:bg-primary-dark text-white focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-white"
+                >
+                  Continue paying
+                </a>
+                <p class="text-white/80">
+                  If your bank said the payment failed, please wait 10 minutes before trying again.
+                </p>
+              } @else {
+                <p class="text-lg">Please go back to the home page and check again later.</p>
+              }
+            } @else {
+              <div class="flex items-center gap-3">
+                <svg
+                  [lucideIcon]="iconWaiting"
+                  [size]="40"
+                  class="shrink-0"
+                  aria-hidden="true"
+                ></svg>
+                <h1 class="text-3xl font-bold">We are still checking your payment</h1>
+              </div>
+              <p class="text-lg">
+                This can take a few minutes. <strong>You do not need to pay again.</strong>
+              </p>
+              <app-button label="Check again" variant="secondary" (click)="recheck()" />
+            }
+
+            <p class="text-white/80">Payment number: {{ p.reference }}</p>
+          }
+
+          @default {
+            <div class="flex items-center gap-3">
+              <svg [lucideIcon]="iconProblem" [size]="40" class="shrink-0" aria-hidden="true"></svg>
+              <h1 class="text-3xl font-bold">This payment was not completed</h1>
+            </div>
+            <p class="text-lg">
+              If money left your bank account, please contact the centre and tell them this number:
+            </p>
+            <p class="text-2xl font-bold tracking-wider">{{ p.reference }}</p>
+          }
+        }
+
+        <div class="flex flex-wrap gap-4 pt-2">
+          <a
+            routerLink="/home/my/dashboard"
+            class="inline-flex items-center min-h-12 text-lg font-bold underline"
+          >
+            Back to home
+          </a>
+          <a
+            routerLink="/home/my/payments"
+            class="inline-flex items-center min-h-12 text-lg font-bold underline"
+          >
+            See my payments
+          </a>
+        </div>
+      </div>
+    }
+  }
+</main>

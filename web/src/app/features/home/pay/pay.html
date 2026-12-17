@@ -1,0 +1,192 @@
+<main class="max-w-2xl mx-auto px-6 py-8">
+  <h1 class="text-3xl font-bold">Pay your fees</h1>
+  <p class="text-lg text-white/80 mt-1">Step {{ step() }} of 2</p>
+
+  <div class="bg-surface border border-surface-raised rounded-xl p-6 mt-4">
+    @switch (step()) {
+      @case (1) {
+        <h2 class="text-xl font-bold">What would you like to pay?</h2>
+
+        @if (loading()) {
+          <div class="mt-4"><app-skeleton-cards /></div>
+        } @else {
+          <p class="text-lg text-white/80 mt-1">
+            Untick a child if you do not want to pay for them now.
+          </p>
+
+          <div class="mt-4">
+            @for (service of services(); track service.childServiceId) {
+              <div class="rounded-lg border border-white/20 p-4 mb-3">
+                <label class="flex items-start gap-3 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    class="size-6 mt-1 accent-accent"
+                    [checked]="isTicked(service.childServiceId)"
+                    (change)="toggle(service.childServiceId)"
+                  />
+                  <span>
+                    <span class="block text-lg font-bold">
+                      {{ service.childName }}: {{ service.serviceName }}
+                    </span>
+                    <span class="block text-white/80">
+                      {{ service.monthlyFee | currency: 'MYR' : 'RM ' : '1.2-2' }} a month
+                    </span>
+                    <span class="block text-lg">
+                      @if (service.owedMonths > 0) {
+                        {{ service.owedMonths }}
+                        {{ service.owedMonths === 1 ? 'month' : 'months' }} to pay
+                      } @else {
+                        Up to date
+                      }
+                    </span>
+                    @if (service.registrationOwed > 0) {
+                      <span class="block text-lg">
+                        Registration fee not paid:
+                        {{ service.registrationOwed | currency: 'MYR' : 'RM ' : '1.2-2' }}
+                      </span>
+                    }
+                  </span>
+                </label>
+
+                @if (isTicked(service.childServiceId)) {
+                  <div class="ml-9 mt-3">
+                    <label
+                      class="block text-lg font-semibold"
+                      [attr.for]="'until-' + service.childServiceId"
+                    >
+                      Pay until
+                    </label>
+                    <select
+                      #pick
+                      [id]="'until-' + service.childServiceId"
+                      class="field-input mt-1"
+                      (change)="setOne(service.childServiceId, pick.value)"
+                    >
+                      @for (month of monthOptions; track month) {
+                        <option
+                          [value]="month"
+                          [selected]="month === untilOf(service.childServiceId)"
+                        >
+                          {{ month | date: 'MMMM y' }}
+                        </option>
+                      }
+                    </select>
+                  </div>
+                }
+              </div>
+            } @empty {
+              <p class="text-lg">
+                There are no children on your account yet. Please ask the centre to add them.
+              </p>
+            }
+          </div>
+
+          @if (tickedCount() > 0) {
+            <fieldset class="mt-6">
+              <legend class="text-lg font-semibold mb-2">
+                How far ahead would you like to pay?
+              </legend>
+              <div class="grid gap-3 sm:grid-cols-2">
+                @for (shortcut of shortcuts; track shortcut.months) {
+                  <button
+                    type="button"
+                    class="min-h-14 rounded-lg border-2 px-4 py-3 text-left text-lg font-bold"
+                    [class]="
+                      activeShortcut() === shortcut.value
+                        ? 'border-accent bg-surface-raised'
+                        : 'border-white/30'
+                    "
+                    (click)="setAll(shortcut.value)"
+                  >
+                    {{ shortcut.label }}
+                    <span class="block font-normal">
+                      until {{ shortcut.value | date: 'MMMM y' }}
+                    </span>
+                  </button>
+                }
+              </div>
+            </fieldset>
+
+            <section class="mt-6">
+              <h3 class="text-lg font-semibold mb-2">Your bill</h3>
+
+              @if (quoting()) {
+                <div role="status" class="animate-pulse motion-reduce:animate-none space-y-3">
+                  <span class="sr-only">Working out your bill</span>
+                  <div class="h-6 w-2/3 rounded bg-surface-raised"></div>
+                  <div class="h-6 w-1/2 rounded bg-surface-raised"></div>
+                  <div class="h-8 w-1/3 rounded bg-surface-raised"></div>
+                </div>
+              } @else {
+                @let q = quote();
+                @if (q) {
+                  @if (q.fees.length === 0 && q.registrations.length === 0) {
+                    <p class="text-lg">Nothing to pay for this choice. It is already paid.</p>
+                  } @else {
+                    <app-bill-summary [quote]="q" />
+                  }
+                } @else if (billError()) {
+                  <p role="alert" class="text-lg font-semibold text-red-200">{{ billError() }}</p>
+                }
+              }
+            </section>
+          }
+
+          @if (message()) {
+            <p
+              role="alert"
+              class="mt-4 rounded-lg border border-red-400/60 bg-red-900/60 px-4 py-3 text-lg font-semibold"
+            >
+              {{ message() }}
+            </p>
+          }
+
+          <div class="flex justify-between gap-3 mt-8">
+            <a
+              routerLink="/home/my/dashboard"
+              class="inline-flex items-center min-h-12 text-lg font-bold underline"
+            >
+              Back to home
+            </a>
+            <app-button label="Next" [disabled]="!canContinue()" (click)="toCheck()" />
+          </div>
+        }
+      }
+
+      @case (2) {
+        <h2 class="text-xl font-bold mb-4">Please check</h2>
+
+        @let q = quote();
+        @if (q) {
+          <app-bill-summary [quote]="q" totalLabel="Total to pay" />
+        }
+
+        <div class="mt-5 rounded-lg border border-white/20 px-4 py-3 space-y-2">
+          <p class="text-lg">
+            You will pay with <strong>online banking</strong>. You will go to a safe page to choose
+            your bank.
+          </p>
+          <p class="text-lg">You have <strong>1 hour</strong> to finish paying.</p>
+        </div>
+
+        @if (message()) {
+          <p
+            role="alert"
+            class="mt-4 rounded-lg border border-red-400/60 bg-red-900/60 px-4 py-3 text-lg font-semibold"
+          >
+            {{ message() }}
+          </p>
+        }
+
+        <div class="flex justify-between gap-3 mt-8">
+          <app-button label="Back" variant="secondary" [disabled]="busy()" (click)="goTo(1)" />
+          <app-button
+            [label]="busy() ? 'Opening your bank page…' : 'Pay with online banking'"
+            [disabled]="busy()"
+            (click)="pay()"
+          />
+        </div>
+      }
+    }
+  </div>
+</main>

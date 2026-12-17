@@ -13,7 +13,7 @@ public record ToyyibPayTransaction(
 );
 
 public record NewBill(
-    string Reference, decimal Amount, string PayerName, string PayerEmail, string PayerPhone, DateTime ExpiresAtUtc);
+    string Reference, string Title, string Description, decimal Amount, string PayerName, string PayerEmail, string PayerPhone, DateTime ExpiresAtUtc);
 
 public class ToyyibPayClient(HttpClient http, IOptions<ToyyibPayOptions> options)
 {
@@ -47,8 +47,8 @@ public class ToyyibPayClient(HttpClient http, IOptions<ToyyibPayOptions> options
         {
             ["userSecretKey"] = settings.SecretKey,
             ["categoryCode"] = settings.CategoryCode,
-            ["billName"] = "JMR Fees", // only letters, numbers, space and _ are allowed
-            ["billDescription"] = $"JMR fees {bill.Reference.Replace('-', ' ')}",
+            ["billName"] = bill.Title, // only letters, numbers, space and _ are allowed
+            ["billDescription"] = bill.Description,
             ["billPriceSetting"] = "1", // fixed amount
             ["billPayorInfo"] = "1",
             ["billAmount"] = ((int)(bill.Amount * 100)).ToString(), // cents

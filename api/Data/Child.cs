@@ -17,6 +17,7 @@ public class ChildService
 {
     public int Id { get; set; }
     public int ChildId { get; set; }
+    public Child Child { get; set; } = null!;
     public int ServiceTypeId { get; set; }
     public ServiceType ServiceType { get; set; } = null!;
     public decimal? MonthlyFeeOverride { get; set; }

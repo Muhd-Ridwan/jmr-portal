@@ -38,3 +38,10 @@ public record StartOnlinePaymentRequest(
 );
 
 public record OnlinePaymentStarted(string Reference, decimal Total, string PaymentUrl);
+
+// Month is empty for a registration fee.
+public record MyPaymentLine(string ChildName, string ServiceName, DateOnly? Month, decimal Amount);
+
+// Payment URL is only filled in while the parent can still pay on the bill.
+public record MyPayment(
+    string Reference, string Status, string Method, decimal Total, DateTime CreatedAt, DateTime? PaidAt, DateTime? ExpiresAt, string? PaymentUrl, List<MyPaymentLine> Lines);

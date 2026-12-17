@@ -39,6 +39,7 @@ builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<LoginGuard>();
 builder.Services.AddScoped<ActivationService>();
 builder.Services.AddScoped<PaymentCalculator>();
+builder.Services.AddScoped<PaymentConfirmer>();
 builder.Services.AddOptions<ToyyibPayOptions>()
     .Bind(builder.Configuration.GetSection("ToyyibPay"))
     .Validate(o => new[] { o.BaseUrl, o.SecretKey, o.CategoryCode, o.ReturnUrl, o.CallbackUrl, o.PayerEmail }
@@ -66,6 +67,14 @@ builder.Services.AddRateLimiter(options =>
             Window = TimeSpan.FromMinutes(1)
         }
     ));
+
+    // The result page checks every few seconds, so this is higher than login.
+    options.AddPolicy("check", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown", _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 30,
+            Window = TimeSpan.FromMinutes(1)
+        }));
 
     options.OnRejected = async (context, token) =>
     {

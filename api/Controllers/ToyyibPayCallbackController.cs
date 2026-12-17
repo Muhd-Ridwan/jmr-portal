@@ -12,7 +12,7 @@ namespace api.Controllers;
 [ApiController]
 [Route("api/payments/toyyibpay")]
 [AllowAnonymous]
-public class ToyyibPayCallbackController(AppDbContext db, ToyyibPayClient toyyibPay, IOptions<ToyyibPayOptions> options) : ControllerBase
+public class ToyyibPayCallbackController(AppDbContext db, PaymentConfirmer confirmer, IOptions<ToyyibPayOptions> options) : ControllerBase
 {
     // No param on purpose cause otherwise .NET reads the body before can save it.
     [HttpPost("callback")]
@@ -62,58 +62,13 @@ public class ToyyibPayCallbackController(AppDbContext db, ToyyibPayClient toyyib
         if (session.Status != PaymentStatus.Pending) return await Finish(log, "late_payment", "Check by hand");
         if (billCode.Length == 0 || session.ProviderBillCode != billCode) return await Finish(log, "bill_mismatch");
 
-        // 5. ASK TOYYIB PAY FOR THE TXN SO DONT EVER TRUST THE MESSAGE FROM BODY
-        List<ToyyibPayTransaction> transactions;
-        try
-        {
-            transactions = await toyyibPay.GetBillTransactionsAsync(billCode, ct);
-        } 
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException && !ct.IsCancellationRequested)
-        {
-            
-            return await Finish(log, "gateway_unavailable", ex.Message, StatusCodes.Status503ServiceUnavailable);
-        }
+        // 5. Ask ToyyibPay what really happened and mark Paid once only (shared with the "check now" call).
+        var result = await confirmer.ConfirmAsync(session, refNo, log, ct);
 
-        var successful = transactions
-            .Where(t => t.BillpaymentStatus == "1" && t.BillExternalReferenceNo == session.Reference)
-            .ToList();
-
-        if (successful.Count == 0) return await Finish(log, "not_confirmed");
-
-        var payment = successful.FirstOrDefault(t =>
-            decimal.TryParse(t.BillpaymentAmount, NumberStyles.Number, CultureInfo.InvariantCulture, out var amount) && amount == session.TotalAmount
-        );
-
-        if (payment is null) return await Finish(log, "amount_mismatch", $"Expected {session.TotalAmount}, got {successful[0].BillpaymentAmount}");
-
-        // 6. MARK PAID ONCE ONLY
-        var providerRef = string.IsNullOrEmpty(payment.BillpaymentInvoiceNo) ? refNo : payment.BillpaymentInvoiceNo;
-
-        await using var transaction = await db.Database.BeginTransactionAsync();
-
-        // WHERE STATUS == PENDING MEANS ONLY 1 of 2 SIMULTANEOUS CALLBACK CAN BE CALLED. IMPLEMENTING DB LOCK HERE
-        var updated = await db.PaymentSessions
-            .Where(p => p.Id == session.Id && p.Status == PaymentStatus.Pending)
-            .ExecuteUpdateAsync(set => set
-                .SetProperty(p => p.Status, PaymentStatus.Paid)
-                .SetProperty(p => p.PaidAt, DateTime.UtcNow)
-                .SetProperty(p => p.ProviderTransactionRef, providerRef)
-                .SetProperty(p => p.Channel, payment.BillpaymentChannel)
-            );
-
-        if (updated == 0)
-        {
-            await transaction.RollbackAsync();
-            return await Finish(log, "duplicate");
-        }
-
-        // The email job is saved together with Paid so it will not lost.
-        db.OutboxMessages.Add(new OutboxMessage { Type = "PaymentReceiptEmail", Payload = session.Id.ToString() });
-        log.Outcome = "paid";
-        await db.SaveChangesAsync();
-        await transaction.CommitAsync();
-
-        return Ok();
+        var statusCode = result.Outcome == "gateway_unavailable"
+            ? StatusCodes.Status503ServiceUnavailable
+            : StatusCodes.Status200OK;
+        return await Finish(log, result.Outcome, result.Note, statusCode);
     }
 
     private async Task<IActionResult> Finish(

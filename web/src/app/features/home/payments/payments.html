@@ -1,0 +1,88 @@
+<main class="max-w-2xl mx-auto px-6 py-8">
+  <h1 class="text-3xl font-bold">My payments</h1>
+  <p class="text-lg text-white/80 mt-1">Tap a payment to see what it was for.</p>
+
+  @if (loading()) {
+    <div class="mt-6"><app-skeleton-cards /></div>
+  } @else if (failed()) {
+    <div
+      role="alert"
+      class="mt-6 rounded-xl border border-red-400/60 bg-red-900/60 px-5 py-4 space-y-3"
+    >
+      <p class="text-lg font-semibold">We could not load your payments just now.</p>
+      <app-button label="Try again" variant="secondary" (click)="load()" />
+    </div>
+  } @else if (payments().length === 0) {
+    <p class="text-lg mt-6">You have not made any payments yet.</p>
+  } @else {
+    <div class="mt-6 space-y-3">
+      @for (p of payments(); track p.reference) {
+        @let b = badge(p);
+        <details class="group bg-surface border border-surface-raised rounded-xl">
+          <summary
+            class="flex items-center justify-between gap-3 cursor-pointer list-none min-h-16 px-5 py-4 rounded-xl hover:bg-surface-raised focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-white [&::-webkit-details-marker]:hidden"
+          >
+            <span>
+              <span class="block text-xl font-bold">
+                {{ p.total | currency: 'MYR' : 'RM ' : '1.2-2' }}
+              </span>
+              <span class="block text-white/80">
+                {{ p.paidAt ? 'Paid on' : 'Started on' }}
+                {{ p.paidAt ?? p.createdAt | date: 'd MMMM y, h:mm a' }}
+              </span>
+              <span class="block text-white/80">{{ methodName(p) }}</span>
+            </span>
+
+            <span class="flex items-center gap-3 shrink-0">
+              <span class="rounded-full border px-3 py-1 text-base font-bold" [class]="b.classes">
+                {{ b.label }}
+              </span>
+              <svg
+                [lucideIcon]="iconOpen"
+                [size]="28"
+                class="transition-transform group-open:rotate-180"
+                aria-hidden="true"
+              ></svg>
+            </span>
+          </summary>
+
+          <div class="border-t border-white/30 px-5 py-4 space-y-3">
+            <app-payment-lines [lines]="p.lines" />
+
+            <p class="text-white/80">Payment number: {{ p.reference }}</p>
+
+            @if (p.status === 'Pending') {
+              @if (p.paymentUrl) {
+                <a
+                  [href]="p.paymentUrl"
+                  class="inline-flex items-center justify-center rounded-lg px-6 py-3 min-h-12 text-lg font-bold bg-primary hover:bg-primary-dark text-white focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-white"
+                >
+                  Continue paying
+                </a>
+              } @else {
+                <a
+                  routerLink="/home/my/payment-result"
+                  [queryParams]="{ order_id: p.reference }"
+                  class="inline-flex items-center justify-center rounded-lg px-6 py-3 min-h-12 text-lg font-bold bg-surface-raised hover:bg-primary-dark text-white border border-white/30 focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-white"
+                >
+                  Check this payment
+                </a>
+              }
+            }
+          </div>
+        </details>
+      }
+    </div>
+
+    @if (payments().length >= limit) {
+      <p class="text-white/80 mt-4">Showing your latest {{ limit }} payments.</p>
+    }
+  }
+
+  <a
+    routerLink="/home/my/dashboard"
+    class="inline-flex items-center min-h-12 mt-8 text-lg font-bold underline"
+  >
+    Back to home
+  </a>
+</main>

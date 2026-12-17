@@ -39,6 +39,11 @@ export const routes: Routes = [
             loadComponent: () =>
               import('./features/home/payment-result/payment-result').then((m) => m.PaymentResult),
           },
+          {
+            path: 'payments',
+            loadComponent: () =>
+              import('./features/home/payments/payments').then((m) => m.Payments),
+          },
         ],
       },
     ],

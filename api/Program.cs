@@ -40,6 +40,8 @@ builder.Services.AddSingleton<LoginGuard>();
 builder.Services.AddScoped<ActivationService>();
 builder.Services.AddScoped<PaymentCalculator>();
 builder.Services.AddScoped<PaymentConfirmer>();
+builder.Services.AddScoped<PaymentReconciler>();
+builder.Services.AddHostedService<ReconciliationWorker>();
 builder.Services.AddOptions<ToyyibPayOptions>()
     .Bind(builder.Configuration.GetSection("ToyyibPay"))
     .Validate(o => new[] { o.BaseUrl, o.SecretKey, o.CategoryCode, o.ReturnUrl, o.CallbackUrl, o.PayerEmail }

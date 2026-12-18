@@ -105,11 +105,11 @@
       <a
         routerLink="/home/my/pay"
         [attr.title]="anythingDue() ? 'Pay what is owed' : 'Pay for the coming months'"
-        class="mt-6 inline-flex items-center justify-center rounded-lg px-6 py-3 min-h-12 text-lg font-bold text-white focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-white"
+        class="mt-6 inline-flex items-center justify-center rounded-lg px-6 py-3 min-h-12 text-lg font-bold focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-white"
         [class]="
           anythingDue()
-            ? 'bg-primary hover:bg-primary-dark'
-            : 'bg-surface-raised hover:bg-primary-dark border border-white/30'
+            ? 'bg-accent text-surface hover:bg-white'
+            : 'bg-surface-raised text-white hover:bg-surface border border-white/30'
         "
       >
         {{ anythingDue() ? 'Pay now' : 'Pay in advance' }}

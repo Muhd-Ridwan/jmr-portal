@@ -112,7 +112,15 @@
           @default {
             <div class="flex items-center gap-3">
               <svg [lucideIcon]="iconProblem" [size]="40" class="shrink-0" aria-hidden="true"></svg>
-              <h1 class="text-3xl font-bold">This payment was not completed</h1>
+              <h1 class="text-3xl font-bold">
+                {{
+                  p.status === 'Expired'
+                    ? 'The time to pay has run out'
+                    : p.status === 'Failed'
+                      ? 'This payment did not go through'
+                      : 'This payment was not completed'
+                }}
+              </h1>
             </div>
             <p class="text-lg">
               If money left your bank account, please contact the centre and tell them this number:

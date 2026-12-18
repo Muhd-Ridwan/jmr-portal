@@ -74,6 +74,10 @@ export class Payments {
         };
       case 'AwaitingReview':
         return { label: 'Being reviewed', classes: TONES.wait };
+      case 'Expired':
+        return { label: 'Expired', classes: TONES.bad };
+      case 'Failed':
+        return { label: 'Failed', classes: TONES.bad };
       default:
         return { label: 'Not completed', classes: TONES.bad };
     }
